@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, request
 
 app = Flask(__name__)
 
@@ -97,6 +97,40 @@ def book_detail(book_id):
         <p><strong>Жанр:</strong> {book['genre']}</p>
         <p><strong>Год:</strong> {book['year']}</p>
         <p><strong>Описание:</strong> {book['description']}</p>
+    </body>
+    </html>
+    """
+
+
+@app.route("/search")
+def search():
+    query = request.args.get("q", "").strip()
+
+    if not query:
+        return "Введите поисковый запрос"
+
+    query_lower = query.lower()
+    found_books = [
+        book
+        for book in books
+        if query_lower in book["title"].lower()
+        or query_lower in book["author"].lower()
+    ]
+    items = "".join(
+        f"<li>{book['title']} - {book['author']}</li>" for book in found_books
+    )
+
+    return f"""
+    <!doctype html>
+    <html lang="ru">
+    <head>
+        <meta charset="utf-8">
+        <title>Поиск книг</title>
+        <link rel="stylesheet" href="/static/css/style.css">
+    </head>
+    <body>
+        <h1>Результаты поиска</h1>
+        <ul>{items}</ul>
     </body>
     </html>
     """
